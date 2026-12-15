@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>ELITE TRADER PRO — Forex</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d31;--panel2:#17243b;--line:#263653;--txt:#edf3ff;--muted:#93a4c2;--green:#16c784;--red:#ef5350;--cyan:#18c8e8;--yellow:#f5bd4f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:20px 16px 14px;background:linear-gradient(130deg,#101e35,#0b1220);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:19px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:15px;margin:0 0 12px}label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+select,input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#0c1628;color:var(--txt);padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:800;color:#07121c;background:var(--cyan);font-size:14px}
+button.secondary{background:#243550;color:var(--txt);border:1px solid #344969}
+button.green{background:var(--green)}button.red{background:var(--red);color:white}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--panel2);border-radius:11px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{font-size:18px;display:block;margin-top:5px}
+.pill{padding:6px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#263550;color:var(--muted)}
+.up{color:var(--green)}.down{color:var(--red)}.wait{color:var(--yellow)}
+canvas{width:100%;height:190px;background:#0c1628;border-radius:10px;border:1px solid var(--line)}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.signal{font-size:25px;font-weight:900;margin:7px 0}.rule{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.rule:last-child{border:0}
+.history{font-size:12px;color:var(--muted);line-height:1.6;max-height:130px;overflow:auto}
+@media(min-width:600px){.grid2{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">ELITE TRADER <span>PRO</span></div><div class="sub">FOREX EDITION · ANALISADOR TÉCNICO · MODO DE ESTUDO</div></header>
+<main>
+<section class="card">
+ <div class="row"><h2>Mercado e período</h2><span class="pill">SEM EXECUÇÃO DE ORDENS</span></div>
+ <div class="grid2">
+  <div><label>Par</label><select id="pair"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CAD</option></select></div>
+  <div><label>Período dos candles</label><select id="tf"><option>1 minuto</option><option>5 minutos</option><option>15 minutos</option></select></div>
+ </div>
+</section>
+<section class="card">
+ <div class="row"><h2>Gráfico de candles</h2><span id="dataTag" class="pill">DADOS DE EXEMPLO</span></div>
+ <canvas id="chart" width="700" height="220"></canvas>
+ <p class="note" id="chartNote">O gráfico inicial usa candles fictícios apenas para demonstrar o funcionamento. Não representa o mercado ao vivo.</p>
+</section>
+<section class="card">
+ <div class="row"><h2>Diagnóstico técnico</h2><span class="pill" id="status">AGUARDANDO</span></div>
+ <div class="signal wait" id="signal">AGUARDAR</div>
+ <div class="note" id="reason">Carregue dados de candles para calcular a estrutura.</div>
+ <div class="grid2" style="margin-top:14px">
+  <div class="metric"><small>Tendência</small><b id="trend">—</b></div>
+  <div class="metric"><small>EMA 9 / EMA 21</small><b id="emas">—</b></div>
+  <div class="metric"><small>RSI 14</small><b id="rsi">—</b></div>
+  <div class="metric"><small>Estrutura</small><b id="structure">—</b></div>
+ </div>
+</section>
+<section class="card">
+ <h2>Importar candles (OHLC)</h2>
+ <p class="note">Cole uma linha por candle no formato: <b>abertura, máxima, mínima, fechamento</b>. Use ponto decimal. São necessários pelo menos 25 candles, do mais antigo para o mais recente.</p>
+ <textarea id="ohlc" placeholder="1.0840,1.0845,1.0838,1.0842&#10;1.0842,1.0844,1.0835,1.0837"></textarea>
+ <div class="row" style="margin-top:10px">
+  <button class="green" id="analyze">ANALISAR DADOS</button>
+  <button class="secondary" id="demo">CARREGAR DEMONSTRAÇÃO</button>
+ </div>
+ <p class="note">Este protótipo não busca cotações sozinho. Para dados reais, exporte candles de uma fonte/plataforma confiável e cole aqui.</p>
+</section>
+<section class="card">
+ <h2>Regras do padrão: baixa e continuação</h2>
+ <div class="rule">1. EMA 9 abaixo da EMA 21: viés de baixa.</div>
+ <div class="rule">2. Sequência de máximas e mínimas descendentes: estrutura vendedora.</div>
+ <div class="rule">3. Correção para cima sem invalidar a estrutura: possível pullback.</div>
+ <div class="rule">4. Fechamento abaixo do fundo recente: possível confirmação de continuação.</div>
+ <div class="rule">5. Se faltar confirmação ou houver conflito, o resultado é AGUARDAR.</div>
+</section>
+<section class="card">
+ <div class="row"><h2>Histórico de análises</h2><button class="secondary" id="clear" style="padding:7px 10px">Limpar</button></div>
+ <div id="history" class="history">Nenhuma análise registrada nesta sessão.</div>
+</section>
+<p class="note">Ferramenta educacional. Indicadores atrasam e podem gerar sinais falsos. Não garante resultados. Teste em demonstração; nunca arrisque dinheiro que não pode perder. O resultado não é recomendação financeira.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let candles=[],history=[];
+function ema(vals,p){let k=2/(p+1),v=vals[0];for(let i=1;i<vals.length;i++)v=vals[i]*k+v*(1-k);return v}
+function rsi(vals,p=14){let g=0,l=0;for(let i=vals.length-p;i<vals.length;i++){let d=vals[i]-vals[i-1];if(d>0)g+=d;else l-=d}if(l===0)return 100;let rs=(g/p)/(l/p);return 100-100/(1+rs)}
+function demoData(){
+ let c=[],price=1.1060;
+ for(let i=0;i<48;i++){
+  let drift=i<10?-.00006:i<18?.000015:-.000045;
+  let o=price,move=drift+(Math.random()-.48)*.00020,cl=o+move;
+  let hi=Math.max(o,cl)+Math.random()*.00012,lo=Math.min(o,cl)-Math.random()*.00012;
+  c.push({o,h:hi,l:lo,c:cl});price=cl;
+ }
+ // últimos candles simulam correção curta e quebra
+ let last=c[c.length-1].c;
+ for(let i=0;i<4;i++){let o=last,cl=o+.00004;c.push({o,h:cl+.00005,l:o-.00003,c:cl});last=cl}
+ let o=last,cl=o-.00022;c.push({o,h:o+.00003,l:cl-.00004,c:cl});
+ return c;
+}
+function parse(){
+ let lines=$('ohlc').value.trim().split(/\n+/).filter(Boolean),out=[];
+ for(let line of lines){let a=line.split(/[;,\t ]+/).map(Number);if(a.length!==4||a.some(x=>!Number.isFinite(x)))throw Error('Formato inválido. Use abertura,máxima,mínima,fechamento.');let [o,h,l,c]=a;if(h<Math.max(o,c)||l>Math.min(o,c)||h<l)throw Error('Há candle com máxima/mínima inválida.');out.push({o,h,l,c})}
+ if(out.length<25)throw Error('Cole pelo menos 25 candles.');return out;
+}
+function draw(){
+ const cv=$('chart'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+ if(!candles.length)return;
+ let max=Math.max(...candles.map(x=>x.h)),min=Math.min(...candles.map(x=>x.l)),pad=15,step=(w-2*pad)/candles.length,scale=(h-2*pad)/(max-min||1);
+ ctx.strokeStyle='#1d2d48';ctx.lineWidth=1;for(let j=1;j<4;j++){let y=pad+j*(h-2*pad)/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ candles.forEach((d,i)=>{let x=pad+i*step+step/2,yo=pad+(max-d.o)*scale,yc=pad+(max-d.c)*scale,yh=pad+(max-d.h)*scale,yl=pad+(max-d.l)*scale,col=d.c>=d.o?'#16c784':'#ef5350';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,yh);ctx.lineTo(x,yl);ctx.stroke();let top=Math.min(yo,yc),bh=Math.max(1,Math.abs(yc-yo));ctx.fillRect(x-step*.3,top,step*.6,bh)});
+}
+function analyze(){
+ if(candles.length<25)throw Error('Dados insuficientes.');
+ let closes=candles.map(x=>x.c),e9=ema(closes.slice(-40),9),e21=ema(closes.slice(-60),21),rv=rsi(closes),last=candles.at(-1),prev=candles.at(-2);
+ let recent=candles.slice(-8,-1),prior=candles.slice(-15,-8);
+ let lowerHigh=Math.max(...recent.map(x=>x.h))<Math.max(...prior.map(x=>x.h));
+ let lowerLow=Math.min(...recent.map(x=>x.l))<Math.min(...prior.map(x=>x.l));
+ let lowBefore=Math.min(...candles.slice(-8,-1).map(x=>x.l));
+ let breakdown=last.c<lowBefore;
+ let bearish=e9<e21,structure=lowerHigh&&lowerLow;
+ let pullback=recent.slice(-4).some(x=>x.c>x.o);
+ let signal='AGUARDAR',why='Não há confirmação suficiente. Espere novos candles e reavalie.',cls='wait';
+ if(bearish&&structure&&breakdown&&last.c<last.o&&rv>20&&rv<65){signal='POSSÍVEL CONTINUAÇÃO DE BAIXA';why='EMA 9 abaixo da EMA 21, estrutura descendente e candle fechando abaixo do fundo recente. Ainda assim, é um sinal de estudo, não garantia.';cls='down'}
+ else if(bearish&&structure&&pullback){signal='BAIXA EM CORREÇÃO';why='Viés vendedor e topos/fundos descendentes, mas o rompimento do fundo ainda não foi confirmado. Aguardar.';cls='wait'}
+ else if(!bearish){signal='SEM CONFIRMAÇÃO DE BAIXA';why='As médias não confirmam viés vendedor neste conjunto de dados.';cls='wait'}
+ $('signal').textContent=signal;$('signal').className='signal '+cls;$('reason').textContent=why;
+ $('trend').textContent=bearish?'BAIXA':'NÃO BAIXISTA';$('trend').className=bearish?'down':'wait';
+ $('emas').textContent=e9.toFixed(5)+' / '+e21.toFixed(5);$('rsi').textContent=rv.toFixed(1);
+ $('structure').textContent=structure?'TOPOS/FUNDOS DESC.':'MISTA';$('status').textContent='ANÁLISE CONCLUÍDA';
+ let now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ history.unshift(`${now} · ${$('pair').value} · ${signal} · RSI ${rv.toFixed(1)}`);
+ $('history').innerHTML=history.slice(0,12).map(x=>'• '+x).join('<br>');draw();
+}
+$('analyze').onclick=()=>{try{candles=parse();$('dataTag').textContent='DADOS IMPORTADOS';$('chartNote').textContent='Gráfico gerado a partir dos candles importados. Confirme a origem e o período dos dados.';analyze()}catch(e){alert(e.message)}};
+$('demo').onclick=()=>{candles=demoData();$('dataTag').textContent='SIMULAÇÃO';$('chartNote').textContent='Dados aleatórios de demonstração. Não representam cotações reais nem devem ser usados para operar.';$('ohlc').value=candles.map(x=>[x.o,x.h,x.l,x.c].map(v=>v.toFixed(5)).join(',')).join('\n');analyze()};
+$('clear').onclick=()=>{history=[];$('history').textContent='Nenhuma análise registrada nesta sessão.'};
+$('demo').click();
+</script>
+</body></html>

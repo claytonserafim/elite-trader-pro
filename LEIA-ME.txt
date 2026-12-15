@@ -1,0 +1,25 @@
+ELITE TRADER PRO — FOREX V2
+
+ARQUIVOS
+- index.html: interface do aplicativo.
+- netlify/functions/forex.mjs: busca candles da Twelve Data sem expor a chave no navegador.
+- netlify.toml: configuração de publicação.
+
+IMPORTANTE
+A versão usa a API da Twelve Data. Crie uma conta e obtenha uma chave em https://twelvedata.com/
+No Netlify, adicione a variável de ambiente:
+TWELVEDATA_API_KEY = SUA_CHAVE
+Não coloque a chave no index.html, no GitHub ou em mensagens.
+
+PUBLICAÇÃO
+O projeto precisa ser publicado com suporte a Netlify Functions. O método mais confiável é conectar um repositório GitHub ao Netlify ou fazer deploy usando Netlify CLI. Um simples upload isolado de index.html (Netlify Drop) não publica a função de servidor.
+
+FUNÇÃO
+Endpoint: /.netlify/functions/forex?symbol=EUR/USD&interval=1min
+Parâmetros permitidos: EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD.
+Intervalos: 1min, 5min, 15min.
+
+LIMITES E LICENÇA
+O plano Basic gratuito da Twelve Data tem limites de créditos por minuto/dia e é destinado a uso pessoal/interno; confira os termos atuais antes de usar ou compartilhar dados em site público/comercial.
+O monitoramento do navegador consulta a cada 60 segundos enquanto a página permanece aberta. Alertas de navegador dependem da permissão e do suporte do Safari; não são garantidos em segundo plano.
+Este app é educacional, não executa ordens e não garante resultados.
