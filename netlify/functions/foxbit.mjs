@@ -1,4 +1,4 @@
-export const handler = async () => {
+export default async (request) => {
   try {
     const response = await fetch(
       "https://api.foxbit.com.br/rest/v3/markets/btcbrl/ticker/24hr"
