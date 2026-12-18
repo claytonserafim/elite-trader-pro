@@ -1,4 +1,3 @@
-
 export const handler = async () => {
   try {
     const response = await fetch(
