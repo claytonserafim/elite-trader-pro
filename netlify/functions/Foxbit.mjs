@@ -1,4 +1,4 @@
-export default async (request) => {
+export const handler = async () => {
   const url = new URL(request.url);
   const symbol = url.searchParams.get("symbol") || "EUR/USD";
   const interval = url.searchParams.get("interval") || "1min";
