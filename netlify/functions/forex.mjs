@@ -5,10 +5,9 @@ export default async (request) => {
   const interval = url.searchParams.get("interval") || "1min";
 
   const allowedSymbols = new Set([
-    const allowedSymbols = new Set([
-  "EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD",
-  "BTC/USD", "ETH/USD", "XRP/USD", "SOL/USD"
-]);
+    "EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD",
+    "BTC/USD", "ETH/USD", "XRP/USD", "SOL/USD"
+  ]);
 
   const allowedIntervals = new Set([
     "1min", "5min", "15min"
