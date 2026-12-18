@@ -1,4 +1,3 @@
-
 export default async (request) => {
   const url = new URL(request.url);
   const symbol = url.searchParams.get("symbol") || "EUR/USD";
