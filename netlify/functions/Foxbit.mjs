@@ -1,65 +1,35 @@
+
 export const handler = async () => {
-  const url = new URL(request.url);
-  const symbol = url.searchParams.get("symbol") || "EUR/USD";
-  const interval = url.searchParams.get("interval") || "1min";
-
-  const allowedSymbols = new Set([
-    "EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD",
-    "BTC/USD", "ETH/USD", "XRP/USD", "SOL/USD"
-  ]);
-
-  const allowedIntervals = new Set([
-    "1min", "5min", "15min"
-  ]);
-
-  if (!allowedSymbols.has(symbol) ||
-      !allowedIntervals.has(interval)) {
-    return Response.json(
-      { error: "Par ou período inválido." },
-      { status: 400 }
-    );
-  }
-
-  const apiKey = process.env.TWELVEDATA_API_KEY;
-
-  if (!apiKey) {
-    return Response.json(
-      { error: "API Key não configurada no Netlify." },
-      { status: 503 }
-    );
-  }
-
-  const endpoint = new URL(
-    "https://api.twelvedata.com/time_series"
-  );
-
-  endpoint.searchParams.set("symbol", symbol);
-  endpoint.searchParams.set("interval", interval);
-  endpoint.searchParams.set("outputsize", "100");
-  endpoint.searchParams.set("apikey", apiKey);
-
   try {
-    const response = await fetch(endpoint);
-    const data = await response.json();
+    const response = await fetch(
+      "https://api.foxbit.com.br/rest/v3/markets/btcbrl/ticker/24hr"
+    );
 
-    if (!response.ok || data.status === "error" ||
-        !Array.isArray(data.values)) {
-      return Response.json(
-        { error: data.message || "Erro nos dados." },
-        { status: 502 }
-      );
+    if (!response.ok) {
+      return {
+        statusCode: response.status,
+        body: JSON.stringify({
+          error: "Erro ao consultar a Foxbit."
+        })
+      };
     }
 
-    return Response.json({
-      source: "Twelve Data",
-      symbol,
-      interval,
-      values: data.values
-    });
-  } catch {
-    return Response.json(
-      { error: "Falha na conexão." },
-      { status: 502 }
-    );
+    const data = await response.json();
+
+    return {
+      statusCode: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store"
+      },
+      body: JSON.stringify(data)
+    };
+  } catch (error) {
+    return {
+      statusCode: 502,
+      body: JSON.stringify({
+        error: "Não foi possível conectar à Foxbit."
+      })
+    };
   }
 };
