@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -53,7 +54,6 @@ canvas{width:100%;height:190px;background:#0c1628;border-radius:10px;border:1px 
 <h2>Mercado</h2>
 <span class="pill" id="dataTag">SEM CONEXÃO</span>
 </div>
-
 <div class="grid2">
 <div>
 <label>Mercado</label>
@@ -75,7 +75,6 @@ canvas{width:100%;height:190px;background:#0c1628;border-radius:10px;border:1px 
 </select>
 </div>
 </div>
-
 <div class="actions">
 <button class="green" id="live">BUSCAR COTAÇÃO REAL</button>
 <button class="secondary" id="demo">MODO DEMONSTRAÇÃO</button>
@@ -199,7 +198,7 @@ let c=candles.map(x=>x.c);
 let e9=ema(c.slice(-40),9);
 let e21=ema(c.slice(-60),21);
 let rv=rsi(c);
-let last=candles.at(-1);
+let last=candles[candles.length-1];
 let recent=candles.slice(-8,-1);
 let prior=candles.slice(-15,-8);
 let lh=Math.max(...recent.map(x=>x.h))<Math.max(...prior.map(x=>x.h));
@@ -271,7 +270,7 @@ $('status').textContent='AGUARDANDO';
 $('dataTag').textContent='SELECIONE E BUSQUE COTAÇÃO';
 $('chartTag').textContent='AGUARDANDO';
 $('chartNote').textContent='Ainda sem dados.';
-$('feedStatus').textContent=crypto?'Criptomoedas: BTC/BRL pela Foxbit.':'Forex: pares pela Twelve Data.';
+$('feedStatus').textContent=crypto?'Criptomoedas: BTC/BRL pela Foxbit.':'Forex: conexão ainda precisa ser configurada na Cloudflare.';
 }
 
 async function fetchReal(){
@@ -279,28 +278,47 @@ let crypto=$('market').value==='crypto';
 let pair=$('pair').value;
 let interval=$('tf').value;
 $('feedStatus').textContent='Consultando provedor...';
+
 try{
-let url,provider;
-if(crypto){
-let foxInterval={'1min':'1m','5min':'5m','15min':'15m'}[interval];
-url='/.netlify/functions/foxbit?interval='+foxInterval;
-provider='Foxbit';
-}else{
-url='/.netlify/functions/forex?symbol='+encodeURIComponent(pair)+'&interval='+encodeURIComponent(interval);
-provider='Twelve Data';
+if(!crypto){
+throw Error('A rota Forex ainda não foi configurada na Cloudflare. Vamos adicioná-la na próxima etapa.');
 }
-let r=await fetch(url);
-let j=await r.json();
-if(!r.ok)throw Error(j.error||'Falha na consulta.');
-if(!j.values||j.values.length<25)throw Error('O provedor retornou poucos candles.');
-candles=j.values.slice().reverse().map(v=>({o:+v.open,h:+v.high,l:+v.low,c:+v.close}));
-if(candles.some(x=>![x.o,x.h,x.l,x.c].every(Number.isFinite)))throw Error('Formato dos candles inválido.');
-$('dataTag').textContent='COTAÇÃO REAL · '+provider;
+
+let foxInterval={'1min':'1m','5min':'5m','15min':'15m'}[interval];
+let url=new URL('/api/foxbit',window.location.origin);
+url.searchParams.set('interval',foxInterval);
+
+let r=await fetch(url.toString(),{cache:'no-store'});
+let text=await r.text();
+let j;
+
+try{
+j=JSON.parse(text);
+}catch(err){
+throw Error('A Cloudflare não retornou JSON. Verifique a publicação do Worker.');
+}
+
+if(!r.ok)throw Error(j.error||'Falha na consulta: '+r.status);
+if(!Array.isArray(j.values)||j.values.length<25)throw Error('O provedor retornou poucos candles.');
+
+candles=j.values.slice().reverse().map(v=>({
+o:Number(v.open),
+h:Number(v.high),
+l:Number(v.low),
+c:Number(v.close)
+}));
+
+if(candles.some(x=>![x.o,x.h,x.l,x.c].every(Number.isFinite))){
+throw Error('Formato dos candles inválido.');
+}
+
+$('dataTag').textContent='COTAÇÃO REAL · FOXBIT';
 $('chartTag').textContent='DADOS RECEBIDOS';
-$('chartNote').textContent='Último candle: '+j.values[0].datetime+' · horário do provedor.';
+$('chartNote').textContent='Último candle recebido da Foxbit.';
 $('feedStatus').textContent='Atualizado: '+new Date().toLocaleTimeString('pt-BR')+'.';
 $('ohlc').value=candles.map(x=>[x.o,x.h,x.l,x.c].join(',')).join('\n');
 analyze();
+
 }catch(e){
 $('feedStatus').textContent='Erro: '+e.message;
 alert('Não foi possível buscar dados: '+e.message);
@@ -316,17 +334,32 @@ $('alertMsg').textContent=title+' — '+body;
 
 $('market').onchange=updatePairs;
 $('live').onclick=fetchReal;
-$('analyze').onclick=()=>{try{candles=parse();$('dataTag').textContent='DADOS COLADOS';analyze();}catch(e){alert(e.message);}};
+
+$('analyze').onclick=()=>{
+try{
+candles=parse();
+$('dataTag').textContent='DADOS COLADOS';
+analyze();
+}catch(e){alert(e.message);}
+};
 
 $('demo').onclick=()=>{
-let p=1.1060;candles=[];
+let p=1.1060;
+candles=[];
 for(let i=0;i<48;i++){
 let o=p,cl=o+(i<10?-.00007:i<18?.00001:-.00005)+(Math.random()-.5)*.00018;
-let h=Math.max(o,cl)+Math.random()*.0001,l=Math.min(o,cl)-Math.random()*.0001;
-candles.push({o,h,l,c:cl});p=cl;
+let h=Math.max(o,cl)+Math.random()*.0001;
+let l=Math.min(o,cl)-Math.random()*.0001;
+candles.push({o,h,l,c:cl});
+p=cl;
 }
-for(let i=0;i<4;i++){let o=p,cl=o+.00004;candles.push({o,h:cl+.00005,l:o-.00003,c:cl});p=cl;}
-let o=p,cl=o-.00022;candles.push({o,h:o+.00003,l:cl-.00004,c:cl});
+for(let i=0;i<4;i++){
+let o=p,cl=o+.00004;
+candles.push({o,h:cl+.00005,l:o-.00003,c:cl});
+p=cl;
+}
+let o=p,cl=o-.00022;
+candles.push({o,h:o+.00003,l:cl-.00004,c:cl});
 $('dataTag').textContent='SIMULAÇÃO';
 $('chartTag').textContent='EXEMPLO';
 $('chartNote').textContent='Dados aleatórios: não são preços reais.';
@@ -334,7 +367,10 @@ analyze();
 };
 
 $('notify').onclick=async()=>{
-if(!('Notification'in window)){alert('Notificações indisponíveis.');return;}
+if(!('Notification'in window)){
+alert('Notificações indisponíveis.');
+return;
+}
 let p=await Notification.requestPermission();
 notifications=p==='granted';
 $('alertState').textContent=notifications?'ATIVADAS':'BLOQUEADAS';
@@ -342,7 +378,8 @@ $('alertState').textContent=notifications?'ATIVADAS':'BLOQUEADAS';
 
 $('monitor').onclick=()=>{
 if(monitorTimer){
-clearInterval(monitorTimer);monitorTimer=null;
+clearInterval(monitorTimer);
+monitorTimer=null;
 $('monitor').textContent='INICIAR MONITORAMENTO';
 $('alertState').textContent=notifications?'ATIVADAS':'DESATIVADOS';
 return;
@@ -353,7 +390,10 @@ $('alertState').textContent='MONITORANDO · 5 MIN';
 fetchReal();
 };
 
-$('clear').onclick=()=>{history=[];$('history').textContent='Nenhuma análise registrada.';};
+$('clear').onclick=()=>{
+history=[];
+$('history').textContent='Nenhuma análise registrada.';
+};
 
 updatePairs();
 $('demo').click();
