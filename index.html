@@ -1,255 +1,832 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#0b1220">
 <title>ELITE TRADER PRO</title>
+
 <style>
-:root{--bg:#0b1220;--panel:#121d31;--panel2:#17243b;--line:#263653;--txt:#edf3ff;--muted:#93a4c2;--green:#16c784;--red:#ef5350;--cyan:#18c8e8;--yellow:#f5bd4f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:20px 16px 14px;background:#101e35;border-bottom:1px solid var(--line)}
-.brand{font-weight:900;font-size:19px;letter-spacing:1px}
-.brand span{color:var(--cyan)}
-.sub,.note{color:var(--muted);font-size:12px;line-height:1.5}
-main{max-width:760px;margin:auto;padding:14px;display:grid;gap:13px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h2{font-size:15px;margin:0 0 12px}
-label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
-select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0c1628;color:white;font:inherit}
-textarea{min-height:110px;font-size:12px}
-button{padding:12px 14px;border:0;border-radius:10px;font-weight:800;background:var(--cyan);color:#07121c}
-button.secondary{background:#243550;color:white}
-button.green{background:var(--green)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.actions button{flex:1;min-width:140px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metric{background:var(--panel2);padding:12px;border-radius:11px}
-.metric small{display:block;color:var(--muted);font-size:11px}
-.metric b{display:block;font-size:18px;margin-top:5px}
-.pill{padding:6px 10px;border-radius:20px;background:#263550;color:var(--muted);font-size:11px;font-weight:800}
-.signal{font-size:22px;font-weight:900;margin:8px 0}
-.wait{color:var(--yellow)}
-.down{color:var(--red)}
-canvas{width:100%;height:190px;background:#0c1628;border-radius:10px;border:1px solid var(--line)}
-.rule{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
-.history{font-size:12px;color:var(--muted);line-height:1.7;max-height:130px;overflow:auto}
-@media(min-width:600px){.grid2{grid-template-columns:repeat(4,1fr)}}
+:root {
+  --bg:#0b1220;
+  --panel:#121d31;
+  --panel2:#17243b;
+  --line:#263653;
+  --txt:#edf3ff;
+  --muted:#91a2bd;
+  --green:#20d69a;
+  --red:#ff647c;
+  --blue:#58a6ff;
+  --yellow:#ffc857;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:16px;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:Arial,Helvetica,sans-serif;
+}
+.container { max-width:900px; margin:auto; }
+header { text-align:center; margin:8px 0 20px; }
+h1 {
+  margin:0;
+  font-size:27px;
+  letter-spacing:1px;
+  color:#fff;
+}
+.subtitle {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:7px;
+  letter-spacing:1px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:14px;
+}
+.section-title {
+  font-size:12px;
+  font-weight:bold;
+  color:var(--blue);
+  letter-spacing:1px;
+  margin-bottom:12px;
+}
+label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin:10px 0 6px;
+}
+select,button,input {
+  width:100%;
+  min-height:45px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  padding:10px;
+  font-size:15px;
+}
+select,input {
+  color:var(--txt);
+  background:var(--panel2);
+}
+button {
+  color:#06121b;
+  background:var(--green);
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:12px;
+}
+button:disabled { opacity:.55; }
+button.secondary {
+  background:var(--panel2);
+  color:var(--txt);
+  border:1px solid var(--line);
+}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.status {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+.price {
+  font-size:30px;
+  font-weight:bold;
+  margin:5px 0;
+  overflow-wrap:anywhere;
+}
+.muted { color:var(--muted); }
+.green { color:var(--green); }
+.red { color:var(--red); }
+.yellow { color:var(--yellow); }
+.blue { color:var(--blue); }
+.metric-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.metric {
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  min-width:0;
+}
+.metric small {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:7px;
+}
+.metric strong {
+  font-size:17px;
+  overflow-wrap:anywhere;
+}
+.chart-wrap {
+  width:100%;
+  height:260px;
+  position:relative;
+}
+canvas {
+  width:100%;
+  height:100%;
+  display:block;
+}
+.signal {
+  text-align:center;
+  padding:17px;
+  border-radius:10px;
+  background:var(--panel2);
+  font-size:20px;
+  font-weight:bold;
+}
+.history-item {
+  border-bottom:1px solid var(--line);
+  padding:9px 0;
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.history-item:last-child { border:0; }
+.note {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5;
+}
+@media(min-width:650px) {
+  .metric-grid { grid-template-columns:repeat(4,1fr); }
+}
 </style>
 </head>
+
 <body>
+<div class="container">
 
 <header>
-<div class="brand">ELITE TRADER <span>PRO</span></div>
-<div class="sub">FOREX + CRIPTO · COTAÇÕES + ANÁLISE + ALERTAS</div>
+  <h1>ELITE TRADER PRO</h1>
+  <div class="subtitle">FOREX + CRIPTOMOEDAS · COTAÇÕES · ANÁLISE TÉCNICA</div>
 </header>
 
-<main>
+<section class="panel">
+  <div class="section-title">CONFIGURAÇÃO DO MERCADO</div>
 
-<section class="card">
-<div class="row">
-<h2>Mercado</h2>
-<span class="pill" id="dataTag">SEM CONEXÃO</span>
-</div>
-<div class="grid2">
-<div>
-<label>Mercado</label>
-<select id="market">
-<option value="forex">FOREX</option>
-<option value="crypto">CRIPTOMOEDAS</option>
-</select>
-</div>
-<div>
-<label>Ativo / Par</label>
-<select id="pair"></select>
-</div>
-<div>
-<label>Período</label>
-<select id="tf">
-<option value="1min">1 minuto</option>
-<option value="5min">5 minutos</option>
-<option value="15min">15 minutos</option>
-</select>
-</div>
-</div>
-<div class="actions">
-<button class="green" id="live">BUSCAR COTAÇÃO REAL</button>
-<button class="secondary" id="demo">MODO DEMONSTRAÇÃO</button>
-</div>
-<p class="note" id="feedStatus">Selecione um mercado.</p>
+  <label for="market">Mercado</label>
+  <select id="market">
+    <option value="crypto">CRIPTOMOEDAS</option>
+    <option value="forex">FOREX</option>
+  </select>
+
+  <label for="symbol">Ativo / Par</label>
+  <select id="symbol"></select>
+
+  <label for="interval">Período</label>
+  <select id="interval">
+    <option value="1">1 minuto</option>
+    <option value="5">5 minutos</option>
+    <option value="15">15 minutos</option>
+  </select>
+
+  <button id="searchButton" type="button">BUSCAR COTAÇÃO REAL</button>
+  <button id="demoButton" class="secondary" type="button">ABRIR MODO DEMONSTRAÇÃO</button>
+
+  <div id="status" class="status">Selecione o mercado e toque em buscar cotação.</div>
 </section>
 
-<section class="card">
-<div class="row">
-<h2>Gráfico de candles</h2>
-<span class="pill" id="chartTag">AGUARDANDO</span>
-</div>
-<canvas id="chart" width="700" height="220"></canvas>
-<p class="note" id="chartNote">Ainda sem dados.</p>
+<section class="panel">
+  <div class="section-title">COTAÇÃO DO ATIVO</div>
+  <div class="muted" id="assetName">BTC/BRL</div>
+  <div class="price" id="price">---</div>
+  <div class="status" id="updated">Aguardando dados...</div>
 </section>
 
-<section class="card">
-<div class="row">
-<h2>Diagnóstico técnico</h2>
-<span class="pill" id="status">AGUARDANDO</span>
-</div>
-<div class="signal wait" id="signal">AGUARDAR</div>
-<p class="note" id="reason">Busque cotações.</p>
-<div class="grid2">
-<div class="metric"><small>Último preço</small><b id="price">—</b></div>
-<div class="metric"><small>Tendência EMA 9/21</small><b id="trend">—</b></div>
-<div class="metric"><small>RSI 14</small><b id="rsi">—</b></div>
-<div class="metric"><small>Estrutura</small><b id="structure">—</b></div>
-</div>
+<section class="panel">
+  <div class="section-title">GRÁFICO DE CANDLES</div>
+  <div class="chart-wrap">
+    <canvas id="chart"></canvas>
+  </div>
+  <div class="note">Gráfico baseado nos candles recebidos da fonte de dados selecionada.</div>
 </section>
 
-<section class="card">
-<div class="row">
-<h2>Alertas</h2>
-<span class="pill" id="alertState">DESATIVADOS</span>
+<section class="panel">
+  <div class="section-title">INDICADORES TÉCNICOS</div>
+  <div class="metric-grid">
+    <div class="metric">
+      <small>EMA 9</small>
+      <strong id="ema9">---</strong>
+    </div>
+    <div class="metric">
+      <small>EMA 21</small>
+      <strong id="ema21">---</strong>
+    </div>
+    <div class="metric">
+      <small>RSI 14</small>
+      <strong id="rsi">---</strong>
+    </div>
+    <div class="metric">
+      <small>ÚLTIMO FECHAMENTO</small>
+      <strong id="lastClose">---</strong>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-title">ANÁLISE DO MERCADO</div>
+  <div class="signal" id="signal">AGUARDANDO DADOS</div>
+  <p class="status" id="analysisText">
+    A análise aparecerá depois que os candles forem carregados.
+  </p>
+</section>
+
+<section class="panel">
+  <div class="section-title">ALERTA DE PREÇO</div>
+  <label for="alertPrice">Defina um preço para acompanhar</label>
+  <input id="alertPrice" type="number" step="any" placeholder="Digite o preço desejado">
+  <button id="alertButton" type="button">ATIVAR ALERTA</button>
+  <div class="status" id="alertStatus">Nenhum alerta ativo.</div>
+</section>
+
+<section class="panel">
+  <div class="section-title">HISTÓRICO DE CONSULTAS</div>
+  <div id="history" class="status">Nenhuma consulta realizada.</div>
+</section>
+
+<section class="panel">
+  <div class="section-title">INFORMAÇÕES IMPORTANTES</div>
+  <p class="note">
+    O ELITE TRADER PRO é uma ferramenta de consulta e análise técnica.
+    Os indicadores não garantem resultados nem representam recomendação
+    de compra ou venda. As cotações dependem da disponibilidade das APIs.
+    O aplicativo não executa operações e não está conectado a uma corretora.
+  </p>
+</section>
+
 </div>
-<p class="note">Os alertas não executam operações. O navegador pode limitar notificações em segundo plano.</p>
-<div class="actions">
-<button id="notify">ATIVAR NOTIFICAÇÕES</button>
-<button class="secondary" id="monitor">INICIAR MONITORAMENTO</button>
-</div>
-<p class="note" id="alertMsg">Monitoramento a cada cinco minutos.</p>
-</section>
-
-<section class="card">
-<h2>Importar candles manualmente (OHLC)</h2>
-<p class="note">Uma linha por candle: abertura, máxima, mínima, fechamento. Pelo menos 25 candles.</p>
-<textarea id="ohlc" placeholder="1.08400,1.08450,1.08380,1.08420"></textarea>
-<button class="secondary" id="analyze" style="width:100%;margin-top:9px">ANALISAR DADOS COLADOS</button>
-</section>
-
-<section class="card">
-<h2>Regras do padrão: baixa e continuação</h2>
-<div class="rule">1. EMA 9 abaixo da EMA 21: viés de baixa.</div>
-<div class="rule">2. Máximas e mínimas descendentes: estrutura vendedora.</div>
-<div class="rule">3. Correção para cima: possível pullback.</div>
-<div class="rule">4. Fechamento abaixo do fundo recente: possível confirmação.</div>
-<div class="rule">5. Sem confirmação: AGUARDAR.</div>
-</section>
-
-<section class="card">
-<div class="row">
-<h2>Histórico de análises</h2>
-<button class="secondary" id="clear">Limpar</button>
-</div>
-<div class="history" id="history">Nenhuma análise registrada.</div>
-</section>
-
-<p class="note">Ferramenta educacional, sem execução de ordens. Dados podem atrasar ou falhar. Sinais não garantem resultados. Teste em conta demo.</p>
-</main>
 
 <script>
-const $=id=>document.getElementById(id);
-let candles=[];
-let history=[];
-let monitorTimer=null;
-let notifications=false;
-let lastAlert='';
+"use strict";
 
-function ema(v,p){
-let k=2/(p+1),x=v[0];
-for(let i=1;i<v.length;i++)x=v[i]*k+x*(1-k);
-return x;
+/* =========================================
+   CONFIGURAÇÕES
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const pairs = {
+  crypto: [
+    "BTC/BRL",
+    "ETH/BRL",
+    "BTC/USD",
+    "ETH/USD",
+    "SOL/USD",
+    "XRP/USD"
+  ],
+  forex: [
+    "EUR/USD",
+    "GBP/USD",
+    "USD/JPY",
+    "USD/CHF",
+    "AUD/USD",
+    "USD/CAD",
+    "EUR/GBP",
+    "EUR/JPY",
+    "GBP/JPY"
+  ]
+};
+
+let candles = [];
+let currentPrice = null;
+let alertTarget = null;
+let historyItems = [];
+let demoMode = false;
+
+/* =========================================
+   INICIALIZAÇÃO DOS MENUS
+========================================= */
+
+function updatePairs() {
+  const market = $("market").value;
+  const select = $("symbol");
+
+  select.innerHTML = "";
+
+  pairs[market].forEach(pair => {
+    const option = document.createElement("option");
+    option.value = pair;
+    option.textContent = pair;
+    select.appendChild(option);
+  });
+
+  $("assetName").textContent = select.value;
+  $("price").textContent = "---";
+  $("status").textContent = "Mercado alterado. Toque em buscar cotação.";
+  $("updated").textContent = "Aguardando dados...";
+  $("signal").textContent = "AGUARDANDO DADOS";
+  $("analysisText").textContent = "Busque uma cotação para iniciar a análise.";
+  clearIndicators();
+  candles = [];
+  drawChart();
 }
 
-function rsi(v,p=14){
-let g=0,l=0;
-for(let i=v.length-p;i<v.length;i++){
-let d=v[i]-v[i-1];
-if(d>0)g+=d;else l-=d;
-}
-if(l===0)return 100;
-return 100-100/(1+(g/p)/(l/p));
+function clearIndicators() {
+  $("ema9").textContent = "---";
+  $("ema21").textContent = "---";
+  $("rsi").textContent = "---";
+  $("lastClose").textContent = "---";
 }
 
-function draw(){
-let cv=$('chart'),ctx=cv.getContext('2d');
-let w=cv.width,h=cv.height;
-ctx.clearRect(0,0,w,h);
-if(!candles.length)return;
-let mx=Math.max(...candles.map(x=>x.h));
-let mn=Math.min(...candles.map(x=>x.l));
-let pad=15,step=(w-2*pad)/candles.length;
-let sc=(h-2*pad)/(mx-mn||1);
-candles.forEach((d,i)=>{
-let x=pad+i*step+step/2;
-let yo=pad+(mx-d.o)*sc;
-let yc=pad+(mx-d.c)*sc;
-let yh=pad+(mx-d.h)*sc;
-let yl=pad+(mx-d.l)*sc;
-let col=d.c>=d.o?'#16c784':'#ef5350';
-ctx.strokeStyle=col;ctx.fillStyle=col;
-ctx.beginPath();ctx.moveTo(x,yh);ctx.lineTo(x,yl);ctx.stroke();
-ctx.fillRect(x-step*.3,Math.min(yo,yc),step*.6,Math.max(1,Math.abs(yc-yo)));
+/* =========================================
+   FORMATAÇÃO
+========================================= */
+
+function numberValue(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function formatPrice(value) {
+  if (!Number.isFinite(value)) return "---";
+
+  return value.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: value < 1 ? 6 : 2
+  });
+}
+
+function intervalForApi() {
+  const value = $("interval").value;
+  return value + (value === "1" ? "min" : "min");
+}
+
+/* =========================================
+   NORMALIZAÇÃO DOS CANDLES
+========================================= */
+
+function normalizeCandles(data) {
+  let values = [];
+
+  if (Array.isArray(data)) {
+    values = data;
+  } else if (data && Array.isArray(data.values)) {
+    values = data.values;
+  } else if (data && Array.isArray(data.data)) {
+    values = data.data;
+  } else if (data && Array.isArray(data.result)) {
+    values = data.result;
+  }
+
+  const result = values.map(item => {
+    const open = numberValue(item.open ?? item.o);
+    const high = numberValue(item.high ?? item.h);
+    const low = numberValue(item.low ?? item.l);
+    const close = numberValue(item.close ?? item.c);
+
+    if (
+      open === null ||
+      high === null ||
+      low === null ||
+      close === null
+    ) return null;
+
+    return {
+      time: item.datetime || item.time || item.timestamp || "",
+      open,
+      high,
+      low,
+      close
+    };
+  }).filter(Boolean);
+
+  return result.reverse();
+}
+
+/* =========================================
+   BUSCAR DADOS REAIS
+========================================= */
+
+async function fetchReal() {
+  const market = $("market").value;
+  const symbol = $("symbol").value;
+  const interval = $("interval").value;
+
+  if (!symbol) {
+    $("status").textContent = "Selecione um ativo.";
+    return;
+  }
+
+  demoMode = false;
+  $("searchButton").disabled = true;
+  $("status").textContent = "Consultando dados reais...";
+
+  try {
+    let url = "";
+
+    if (market === "crypto") {
+      if (symbol !== "BTC/BRL") {
+        throw new Error(
+          "A integração atual da Foxbit está configurada para BTC/BRL. Selecione BTC/BRL para consultar."
+        );
+      }
+
+      url = "/api/foxbit?interval=" + interval + "m";
+    } else {
+      url = "/api/forex?symbol=" +
+        encodeURIComponent(symbol) +
+        "&interval=" + intervalForApi();
+    }
+
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      headers: { "Accept": "application/json" }
+    });
+
+    const rawText = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new Error(
+        "O servidor não retornou JSON válido. Verifique a rota da API no Cloudflare."
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.message ||
+        data.error ||
+        "Erro HTTP " + response.status
+      );
+    }
+
+    if (data.status === "error" || data.code === 400 || data.code === 401) {
+      throw new Error(data.message || data.error || "A API retornou um erro.");
+    }
+
+    const parsed = normalizeCandles(data);
+
+    if (parsed.length < 2) {
+      throw new Error(
+        "A API respondeu, mas não enviou candles suficientes."
+      );
+    }
+
+    candles = parsed.slice(-100);
+    currentPrice = candles[candles.length - 1].close;
+
+    updateDisplay(symbol);
+    addHistory(symbol, currentPrice, "REAL");
+
+    $("status").textContent =
+      "Cotação real recebida com sucesso. " +
+      candles.length + " candles carregados.";
+
+  } catch (error) {
+    console.error(error);
+    $("status").textContent = "Não foi possível buscar dados: " + error.message;
+  } finally {
+    $("searchButton").disabled = false;
+  }
+}
+
+/* =========================================
+   MODO DEMONSTRAÇÃO
+========================================= */
+
+function openDemo() {
+  demoMode = true;
+
+  const base = $("market").value === "crypto" ? 95000 : 1.08;
+  const generated = [];
+  let previous = base;
+
+  for (let i = 0; i < 80; i++) {
+    const open = previous;
+    const change = (Math.random() - 0.49) * base * 0.003;
+    const close = open + change;
+    const high = Math.max(open, close) + Math.random() * base * 0.001;
+    const low = Math.min(open, close) - Math.random() * base * 0.001;
+
+    generated.push({
+      time: new Date(Date.now() - (80 - i) * 60000).toISOString(),
+      open,
+      high,
+      low,
+      close
+    });
+
+    previous = close;
+  }
+
+  candles = generated;
+  currentPrice = candles[candles.length - 1].close;
+
+  updateDisplay($("symbol").value);
+  $("status").textContent =
+    "MODO DEMONSTRAÇÃO: valores fictícios, não são cotações reais.";
+
+  addHistory($("symbol").value, currentPrice, "DEMO");
+}
+
+/* =========================================
+   INDICADORES
+========================================= */
+
+function calculateEMA(values, period) {
+  if (values.length < period) return null;
+
+  const multiplier = 2 / (period + 1);
+  let ema = values[0];
+
+  for (let i = 1; i < values.length; i++) {
+    ema = (values[i] - ema) * multiplier + ema;
+  }
+
+  return ema;
+}
+
+function calculateRSI(values, period = 14) {
+  if (values.length <= period) return null;
+
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = values.length - period; i < values.length; i++) {
+    const change = values[i] - values[i - 1];
+
+    if (change > 0) gains += change;
+    else losses += Math.abs(change);
+  }
+
+  const averageGain = gains / period;
+  const averageLoss = losses / period;
+
+  if (averageLoss === 0) return 100;
+
+  const rs = averageGain / averageLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+/* =========================================
+   ATUALIZAR A TELA
+========================================= */
+
+function updateDisplay(symbol) {
+  const closes = candles.map(c => c.close);
+
+  const ema9 = calculateEMA(closes, 9);
+  const ema21 = calculateEMA(closes, 21);
+  const rsi = calculateRSI(closes, 14);
+
+  $("assetName").textContent = symbol;
+  $("price").textContent = formatPrice(currentPrice);
+  $("updated").textContent =
+    "Atualizado: " + new Date().toLocaleString("pt-BR") +
+    (demoMode ? " · DEMONSTRAÇÃO" : "");
+
+  $("ema9").textContent = ema9 === null ? "---" : formatPrice(ema9);
+  $("ema21").textContent = ema21 === null ? "---" : formatPrice(ema21);
+  $("rsi").textContent = rsi === null ? "---" : rsi.toFixed(2);
+  $("lastClose").textContent = formatPrice(closes[closes.length - 1]);
+
+  updateAnalysis(ema9, ema21, rsi);
+  drawChart();
+  checkAlert();
+}
+
+/* =========================================
+   ANÁLISE
+========================================= */
+
+function updateAnalysis(ema9, ema21, rsi) {
+  if (ema9 === null || ema21 === null || rsi === null) {
+    $("signal").textContent = "DADOS INSUFICIENTES";
+    $("signal").className = "signal yellow";
+    $("analysisText").textContent =
+      "São necessários mais candles para calcular todos os indicadores.";
+    return;
+  }
+
+  let message = "";
+  let signal = "NEUTRO";
+  let className = "signal yellow";
+
+  if (ema9 > ema21 && rsi < 70 && rsi > 50) {
+    signal = "TENDÊNCIA DE ALTA";
+    className = "signal green";
+    message = "EMA 9 acima da EMA 21 e RSI acima de 50. Movimento com características de alta.";
+  } else if (ema9 < ema21 && rsi > 30 && rsi < 50) {
+    signal = "TENDÊNCIA DE BAIXA";
+    className = "signal red";
+    message = "EMA 9 abaixo da EMA 21 e RSI abaixo de 50. Movimento com características de baixa.";
+  } else if (rsi >= 70) {
+    signal = "RSI SOBRECOMPRADO";
+    className = "signal yellow";
+    message = "O RSI está em região elevada. Isso não confirma uma reversão.";
+  } else if (rsi <= 30) {
+    signal = "RSI SOBREVENDIDO";
+    className = "signal yellow";
+    message = "O RSI está em região baixa. Isso não confirma uma reversão.";
+  } else {
+    message = "Os indicadores não mostram uma direção suficientemente clara.";
+  }
+
+  $("signal").textContent = signal;
+  $("signal").className = className;
+  $("analysisText").textContent =
+    message + " Indicadores são ferramentas de análise, não previsões garantidas.";
+}
+
+/* =========================================
+   DESENHAR GRÁFICO
+========================================= */
+
+function drawChart() {
+  const canvas = $("chart");
+  const rect = canvas.getBoundingClientRect();
+
+  if (!rect.width || !rect.height) return;
+
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(rect.width * ratio);
+  canvas.height = Math.floor(rect.height * ratio);
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+
+  const width = rect.width;
+  const height = rect.height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  ctx.fillStyle = "#121d31";
+  ctx.fillRect(0, 0, width, height);
+
+  if (candles.length === 0) {
+    ctx.fillStyle = "#91a2bd";
+    ctx.font = "13px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Aguardando candles...", width / 2, height / 2);
+    return;
+  }
+
+  const visible = candles.slice(-45);
+  const max = Math.max(...visible.map(c => c.high));
+  const min = Math.min(...visible.map(c => c.low));
+  const range = max - min || 1;
+
+  const top = 15;
+  const bottom = height - 20;
+  const chartHeight = bottom - top;
+  const step = width / visible.length;
+  const candleWidth = Math.max(3, step * 0.55);
+
+  function y(value) {
+    return bottom - ((value - min) / range) * chartHeight;
+  }
+
+  ctx.strokeStyle = "#263653";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 4; i++) {
+    const yy = top + (chartHeight / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(0, yy);
+    ctx.lineTo(width, yy);
+    ctx.stroke();
+  }
+
+  visible.forEach((candle, index) => {
+    const x = index * step + step / 2;
+    const up = candle.close >= candle.open;
+    const color = up ? "#20d69a" : "#ff647c";
+
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y(candle.high));
+    ctx.lineTo(x, y(candle.low));
+    ctx.stroke();
+
+    const bodyTop = Math.min(y(candle.open), y(candle.close));
+    const bodyBottom = Math.max(y(candle.open), y(candle.close));
+    const bodyHeight = Math.max(2, bodyBottom - bodyTop);
+
+    ctx.fillRect(
+      x - candleWidth / 2,
+      bodyTop,
+      candleWidth,
+      bodyHeight
+    );
+  });
+
+  ctx.fillStyle = "#91a2bd";
+  ctx.font = "10px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText(formatPrice(max), 5, 11);
+  ctx.fillText(formatPrice(min), 5, height - 4);
+}
+
+/* =========================================
+   ALERTA DE PREÇO
+========================================= */
+
+function activateAlert() {
+  const value = numberValue($("alertPrice").value);
+
+  if (value === null || value <= 0) {
+    $("alertStatus").textContent = "Digite um preço válido.";
+    return;
+  }
+
+  alertTarget = value;
+  $("alertStatus").textContent =
+    "Alerta ativo para " + formatPrice(alertTarget);
+}
+
+function checkAlert() {
+  if (alertTarget === null || currentPrice === null) return;
+
+  const reached = currentPrice >= alertTarget;
+
+  if (reached) {
+    $("alertStatus").textContent =
+      "ALERTA: o preço atingiu ou ultrapassou " +
+      formatPrice(alertTarget);
+
+    if (navigator.vibrate) navigator.vibrate(200);
+    alertTarget = null;
+  }
+}
+
+/* =========================================
+   HISTÓRICO
+========================================= */
+
+function addHistory(symbol, price, type) {
+  historyItems.unshift({
+    symbol,
+    price,
+    type,
+    time: new Date().toLocaleTimeString("pt-BR")
+  });
+
+  historyItems = historyItems.slice(0, 10);
+
+  $("history").innerHTML = "";
+
+  historyItems.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    const left = document.createElement("span");
+    left.textContent = item.time + " · " + item.symbol + " · " + item.type;
+
+    const right = document.createElement("strong");
+    right.textContent = formatPrice(item.price);
+
+    row.append(left, right);
+    $("history").appendChild(row);
+  });
+}
+
+/* =========================================
+   EVENTOS
+========================================= */
+
+$("market").addEventListener("change", updatePairs);
+
+$("symbol").addEventListener("change", () => {
+  $("assetName").textContent = $("symbol").value;
 });
-}
 
-function analyze(){
-if(candles.length<25)throw Error('Precisamos de pelo menos 25 candles.');
-let c=candles.map(x=>x.c);
-let e9=ema(c.slice(-40),9);
-let e21=ema(c.slice(-60),21);
-let rv=rsi(c);
-let last=candles[candles.length-1];
-let recent=candles.slice(-8,-1);
-let prior=candles.slice(-15,-8);
-let lh=Math.max(...recent.map(x=>x.h))<Math.max(...prior.map(x=>x.h));
-let ll=Math.min(...recent.map(x=>x.l))<Math.min(...prior.map(x=>x.l));
-let breakdown=last.c<Math.min(...recent.map(x=>x.l));
-let bear=e9<e21;
-let structure=lh&&ll;
-let pullback=recent.slice(-4).some(x=>x.c>x.o);
+$("searchButton").addEventListener("click", fetchReal);
+$("demoButton").addEventListener("click", openDemo);
+$("alertButton").addEventListener("click", activateAlert);
 
-let sig='AGUARDAR',why='Sem confirmação suficiente. Espere novos candles.',cls='wait';
-if(bear&&structure&&breakdown&&last.c<last.o&&rv>20&&rv<65){
-sig='POSSÍVEL CONTINUAÇÃO DE BAIXA';
-why='Médias alinhadas e fechamento abaixo do fundo recente. Não é garantia.';
-cls='down';
-}else if(bear&&structure&&pullback){
-sig='BAIXA EM CORREÇÃO';
-why='Viés vendedor, mas o rompimento do fundo não foi confirmado.';
-}else if(!bear){
-sig='SEM CONFIRMAÇÃO DE BAIXA';
-why='As médias não confirmam viés vendedor.';
-}
+window.addEventListener("resize", drawChart);
 
-$('signal').textContent=sig;
-$('signal').className='signal '+cls;
-$('reason').textContent=why;
-$('price').textContent=last.c.toFixed($('market').value==='crypto'?2:5);
-$('trend').textContent=bear?'BAIXA':'NÃO BAIXISTA';
-$('trend').className=bear?'down':'wait';
-$('rsi').textContent=rv.toFixed(1);
-$('structure').textContent=structure?'TOPOS/FUNDOS DESC.':'MISTA';
-$('status').textContent='ANÁLISE CONCLUÍDA';
-draw();
+/* =========================================
+   INICIAR APLICATIVO
+========================================= */
 
-let stamp=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-history.unshift(stamp+' · '+$('pair').value+' · '+sig+' · RSI '+rv.toFixed(1));
-$('history').innerHTML=history.slice(0,15).map(x=>'• '+x).join('<br>');
+updatePairs();
+drawChart();
 
-if(sig==='POSSÍVEL CONTINUAÇÃO DE BAIXA'&&lastAlert!==sig){
-lastAlert=sig;
-sendAlert('Possível continuação de baixa',$('pair').value+' · '+why);
-}else if(sig!=='POSSÍVEL CONTINUAÇÃO DE BAIXA')lastAlert='';
-}
-
-function parse(){
-let out=$('ohlc').value.trim().split(/\n+/).filter(Boolean).map(line=>{
-let a=line.split(/[;,\t ]+/).map(Number);
-if(a.length!==4||a.some(x=>!Number.isFinite(x)))throw Error('Formato inválido.');
-let[o,h,l,c]=a;
-if(h<Math.max(o,c)||l>Math.min(o,c)||h<l)throw Error('Máxima/mínima inválida.');
-return{o,h,l,c};
-});
-if(out.length<25)throw Error('Cole pelo menos 25 candles.');
-return 
-
-  
+</script>
+</body>
+</html>
